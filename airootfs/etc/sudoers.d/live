@@ -1,0 +1,4 @@
+# Live session Koppie: user "live" boleh sudo tanpa password.
+# File ini HANYA untuk live session dan otomatis dihapus oleh hook
+# koppie-remove-live-artifacts saat Calamares di-uninstall.
+live ALL=(ALL) NOPASSWD: ALL

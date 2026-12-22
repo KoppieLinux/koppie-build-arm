@@ -1,0 +1,29 @@
+#!/bin/sh
+# Koppie: launcher Calamares yang tahan Wayland.
+#
+# Masalahnya: pkexec MEMBUANG XDG_RUNTIME_DIR & WAYLAND_DISPLAY dari env.
+# Qt6 (Wayland) lalu gagal connect ke compositor -> calamares langsung
+# keluar TANPA jendela (dipencet tapi gak mau buka).
+# Solusi: socket Wayland selalu di /run/user/<uid>/wayland-*; cari milik
+# sesi aktif lalu set env-nya sebelum exec calamares.
+# Dijalankan lewat: pkexec /usr/local/bin/koppie-calamares
+# (action id polkit di-resolve dari annotate exec.path di
+#  /usr/share/polkit-1/actions/koppie-calamares.policy)
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    for d in /run/user/*; do
+        [ -d "$d" ] || continue
+        for s in "$d"/wayland-*; do
+            [ -S "$s" ] || continue
+            [ -n "${XDG_RUNTIME_DIR:-}" ] || XDG_RUNTIME_DIR="$d"
+            [ -n "${WAYLAND_DISPLAY:-}" ] || WAYLAND_DISPLAY="${s##*/}"
+            break 2
+        done
+    done
+fi
+export XDG_RUNTIME_DIR WAYLAND_DISPLAY
+
+# Fallback X11 (sesi plasma-x11 / DISPLAY dari pkexec)
+[ -n "${DISPLAY:-}" ] || export DISPLAY=":0"
+
+exec /usr/bin/calamares "$@"

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# pacman-unlock — buang /var/lib/pacman/db.lck yang nyangkut.
+#
+# PENYEBAB db.lck ada:
+#   1. Transaksi pacman/yay yang dipaksa mati (Ctrl+C keabisan, kill -9,
+#      listrik padam, laptop sleep di tengah -Syu).
+#   2. Dua package manager jalan bareng (mis. pacman jalan, lalu yay ikut).
+#   3. File lock ketinggalan dari sesi live sebelumnya / hasil install yang
+#      keputus di tengah jalan.
+#
+# CARA PAKAI manual:   sudo pacman-unlock
+# Otomatis tiap boot:  unit pacman-db-unlock.service (udah di-enable)
+#
+# ATURAN EMAS: jangan pernah hapus db.lck selama masih ada proses pacman —
+# bisa bikin /var/lib/pacman korup. Script ini nolak kalau masih ada yang jalan.
+set -euo pipefail
+
+LOCK=/var/lib/pacman/db.lck
+
+if [[ ! -e ${LOCK} ]]; then
+    echo "OK: gak ada ${LOCK} — database pacman gak terkunci."
+    exit 0
+fi
+
+# 1) Tolak kalau masih ada proses package manager yang hidup
+if pgrep -x pacman >/dev/null 2>&1 || pgrep -x yay >/dev/null 2>&1 \
+   || pgrep -x paru >/dev/null 2>&1 || pgrep -x pamac >/dev/null 2>&1; then
+    echo "DITOLAK: masih ada proses package manager yang jalan:" >&2
+    pgrep -a -x pacman >&2 || true
+    pgrep -a -x yay >&2 || true
+    echo "Tunggu selesai / hentikan dulu, jangan hapus lock-nya." >&2
+    exit 1
+fi
+
+# 2) Tolak kalau ada proses lain yang megang file lock-nya (psmisc/fuser opsional)
+if command -v fuser >/dev/null 2>&1 && fuser -s "${LOCK}" 2>/dev/null; then
+    echo "DITOLAK: ${LOCK} masih dipegang proses lain:" >&2
+    fuser -v "${LOCK}" >&2 || true
+    exit 1
+fi
+
+# 3) Aman -> buang
+rm -f -- "${LOCK}"
+echo "OK: ${LOCK} dihapus (gak ada proses package manager yang jalan)."
+echo "Kalau transaksi sebelumnya keputus di tengah, amankan db-nya:  sudo pacman -Syy"

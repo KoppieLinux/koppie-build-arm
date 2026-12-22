@@ -1,0 +1,11 @@
+// Live session Koppie: izinkan session lokal yang sedang aktif menjalankan
+// Calamares lewat pkexec TANPA password.
+// Action id-nya ada di /usr/share/polkit-1/actions/io.calamares.calamares.policy
+// (default-nya auth_admin -> bakal minta password yang gak diketahui user live).
+// File ini dihapus otomatis saat Calamares di-uninstall (hook di /etc/pacman.d/hooks).
+polkit.addRule(function(action, subject) {
+    if (action.id === "io.calamares.calamares.pkexec.run" &&
+        subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

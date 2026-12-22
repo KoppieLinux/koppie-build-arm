@@ -1,0 +1,32 @@
+# Hapus artefak khusus live session dari SISTEM HASIL INSTALL.
+# Trigger: package "calamares" di-remove (dilakukan modul packages Calamares).
+#
+# PENTING: file hook ini JANGAN ditandai penanda khusus build ISO, karena ia
+# memang HARUS ikut terbawa ke sistem hasil install lewat unpackfs.
+# Yang dibersihkan:
+#   - polkit rule  -> biar user biasa gak bisa jalanin installer tanpa password
+#   - sudoers live -> biar user hasil install harus pakai password sendiri
+#   - getty@tty2 autologin root -> jangan sampai root auto-login di PC user
+#   - symlink enable koppie-live-user.service (backup dari modul shellprocess)
+#   - koppie-live-user.service + scriptnya (tidak berguna di sistem hasil install)
+#   - pacman-db-unlock.service (tidak berguna di sistem hasil install)
+#   - wallpaper, icon, cursor, gtk settings, neofetch config -> sudah dipindah ke user, tidak perlu di root
+#   - root TANPA PASSWORD -> `passwd -l root`.
+#     /etc/shadow di-copy dari live (root:: -> kosong) dan Calamares gak
+#     nge-set rootPassword, padahal PAM Arch pakai `nullok` -> tanpa lock,
+#     siapa pun bisa `root` + Enter di tty PC user. Hook ini jalan DI
+#     SISTEM HASIL INSTALL (bukan di live) pas modul packages nge-remove
+#     calamares, urutannya SETELAH modul users -> aman.
+#     Login admin hasil install tetap jalan (itu user biasa + sudo).
+[Trigger]
+Operation = Remove
+Type = Package
+Target = calamares
+
+[Action]
+Description = Removing Koppie live-only files from the installed system...
+When = PostTransaction
+Depends = sh
+Depends = coreutils
+Depends = shadow
+Exec = /bin/sh -c "rm -f /etc/polkit-1/rules.d/49-koppie-calamares.rules /usr/share/polkit-1/actions/koppie-calamares.policy /usr/local/bin/koppie-calamares /etc/sudoers.d/live /etc/systemd/system/getty@tty2.service.d/autologin.conf /etc/systemd/system/multi-user.target.wants/koppie-live-user.service /etc/systemd/system/koppie-live-user.service /usr/local/bin/koppie-live-user-setup /etc/systemd/system/pacman-db-unlock.service /usr/local/bin/pacman-unlock && /usr/bin/passwd -l root"

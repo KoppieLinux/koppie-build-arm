@@ -1,0 +1,13 @@
+[Unit]
+Description=Set up the Koppie live user (live session only)
+# Harus kelar sebelum SDDM, kalau tidak autologin bakal gagal (user belum ada)
+After=local-fs.target systemd-sysusers.service
+Before=sddm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/koppie-live-user-setup
+
+[Install]
+WantedBy=multi-user.target

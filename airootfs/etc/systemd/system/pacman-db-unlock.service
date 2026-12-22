@@ -1,0 +1,15 @@
+[Unit]
+Description=Remove a stale pacman database lock (db.lck)
+# Cuma jalan kalau lock-nya beneran ada
+ConditionPathExists=/var/lib/pacman/db.lck
+After=local-fs.target
+# Kunci dibuka dulu sebelum service apa pun yang nyentuh pacman
+Before=pacman-init.service choose-mirror.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/pacman-unlock
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

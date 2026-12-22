@@ -1,0 +1,19 @@
+[Unit]
+Description=Seed pacman sync databases (core/extra/koppie) from image
+# Jalan kalau seed ADA di /root/syncdb DAN belum ada db di tujuan.
+# Kedua kondisi bikin service idempotent: setelah jalan sekali, seed dihapus
+# -> boot berikutnya Condition pertama gagal -> skip. Kalau user sempat
+# jalanin `pacman -Syy` lebih dulu, Condition kedua gagal -> skip (db fresh
+# dari user gak ketimpa seed basi dari ISO).
+ConditionPathExists=/root/syncdb
+ConditionPathExists=!/var/lib/pacman/sync/koppie.db
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Gagal di cp -> rm gak jalan (rantai &&) -> boot berikutnya coba lagi.
+ExecStart=/bin/sh -c 'mkdir -p /var/lib/pacman/sync && cp -f /root/syncdb/*.db /var/lib/pacman/sync/ && rm -rf /root/syncdb'
+
+[Install]
+WantedBy=multi-user.target

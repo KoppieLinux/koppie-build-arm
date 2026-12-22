@@ -1,0 +1,13 @@
+[Daemon]
+Autolock=true
+Timeout=10
+LockGrace=300
+LockOnResume=true
+RequirePassword=true
+
+[Greeter]
+Theme=org.kde.breeze.desktop
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///usr/share/wallpapers/koppie/wallpaper.png

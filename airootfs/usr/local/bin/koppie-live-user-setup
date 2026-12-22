@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Siapkan user "live" untuk sesi live Koppie. Idempoten, aman dijalankan
+# berkali-kal. User & home sebenarnya sudah dibikin archiso waktu build
+# (dari airootfs/etc/passwd + salinan /etc/skel), script ini jaring pengaman.
+set -euo pipefail
+
+# Guard: /run/archiso CUMA ada saat boot dari ISO.
+# Di sistem hasil install unit ini memang sudah di-disable Calamares,
+# guard ini double-check biar gak pernah bikin user live lagi.
+if [[ ! -d /run/archiso ]]; then
+    exit 0
+fi
+
+if ! id -u live >/dev/null 2>&1; then
+    getent group live >/dev/null || groupadd live
+    useradd -m -g live -s /bin/bash live
+fi
+
+# Pastikan icon installer ada di Desktop live (archiso sudah copy waktu build)
+if [[ ! -e /home/live/Desktop/calamares.desktop && -f /etc/skel/Desktop/calamares.desktop ]]; then
+    install -d -o live -g live -m 0750 /home/live/Desktop
+    cp -a /etc/skel/Desktop/calamares.desktop /home/live/Desktop/
+fi
+chown -R live:live /home/live
+
+# wheel dibutuhkan sudo (%wheel) — grupnya dibuat systemd-sysusers saat boot
+usermod -aG wheel live 2>/dev/null || true
+
+exit 0

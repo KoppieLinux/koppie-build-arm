@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<policyconfig>
+  <vendor>Koppie Linux</vendor>
+  <vendorUrl>https://github.com/KoppieLinux</vendorUrl>
+
+  <!-- Dipakai pkexec saat menjalankan /usr/local/bin/koppie-calamares.
+       allow_active=yes -> sesi live (local+active) gak minta password,
+       persis seperti rule 49-koppie-calamares.rules untuk `pkexec calamares`. -->
+  <action id="org.koppie.calamares.run">
+    <description>Run the Koppie Linux installer</description>
+    <message>Authentication is required to run the installation program</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/bin/koppie-calamares</annotate>
+  </action>
+</policyconfig>

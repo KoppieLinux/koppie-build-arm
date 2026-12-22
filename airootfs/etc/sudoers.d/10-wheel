@@ -1,0 +1,11 @@
+# Koppie Linux: user hasil install (group wheel) otomatis boleh sudo.
+#
+# Kenapa file terpisah, bukan uncomment baris %wheel di /etc/sudoers?
+# Karena /etc/sudoers milik paket `sudo` — kalau paket di-upgrade, editan
+# langsung ditimpa. Default bawaan Arch memang "# %wheel ALL=(ALL:ALL) ALL"
+# (di-comment), jadi tanpa file ini user hasil install masuk group wheel
+# tapi TIDAK BISA sudo.
+#
+# File ini tidak dihapus oleh koppie-remove-live-artifacts.hook (hook cuma
+# hapus /etc/sudoers.d/live secara spesifik).
+%wheel ALL=(ALL:ALL) ALL
